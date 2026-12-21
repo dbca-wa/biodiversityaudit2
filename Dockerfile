@@ -43,7 +43,7 @@ RUN echo "define({});" > ./js/config.local.js
 # writable path with readOnlyRootFilesystem), port 8080, and group-writable cache
 # and config directories for uid 101. Switch back once the unprivileged image
 # publishes the same nginx version.
-FROM nginx:1.30.7-alpine
+FROM nginx:1.30.9-alpine
 # Also applies Alpine security updates the base image has not picked up yet
 # (e.g. brotli-libs 1.2.1-r0 for CVE-2026-111497, curl, expat).
 # APK_CACHE_BUST is set per CI run so the GHA layer cache can't replay an old
