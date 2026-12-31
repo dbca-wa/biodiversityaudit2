@@ -1,3 +1,0 @@
-#! /usr/bin/bash
-PROJ_ROOT=`dirname $PWD`
-s3cmd --exclude-from="./publish-exclude" --delete-removed sync $PROJ_ROOT/ s3://dpaw-staticwebsites/biodiversity-audit/

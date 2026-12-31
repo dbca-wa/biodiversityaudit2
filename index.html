@@ -1,47 +1,18 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta
 			name="description"
-			content="Explore the conservation status, threats,
-    and management of Western Australia's biodiversity assets"
+			content="Explore the conservation status, threats, and management of Western Australia's biodiversity assets"
 		/>
 		<meta name="author" content="DBCA WA" />
-		<link rel="icon" href="images/favicon.ico" />
-
+		<link rel="icon" href="/images/favicon.ico" />
 		<title>WA Biodiversity Assets</title>
-        
-		<!-- Bootstrap 5 CSS -->
-		<link rel="stylesheet" href="css/bootstrap/css/bootstrap.min.css" />
-
-		<link rel="stylesheet" href="css/jquery-ui/jquery-ui.min.css" />
-
-		<!-- Leaflet CSS (local copy, kept in sync by scripts/sync-deps.sh) -->
-		<link rel="stylesheet" href="css/leaflet/leaflet.css" />
-
-		<link
-			rel="stylesheet"
-			href="css/dataTables.bootstrap5.css"
-		/>
-
-		<!-- Custom CSS -->
-		<link rel="stylesheet" href="css/custom.css" />
 	</head>
-
 	<body>
-		<div id="header" class="header"></div>
-
-		<div class="container main-content-spacing">
-			<div class="row">
-				<div id="content" class="col-12"></div>
-			</div>
-		</div>
-
-		<div id="footer" class="footer"></div>
-
-		<script data-main="js/main.js" src="js/lib/require.js"></script>
+		<div id="root"></div>
+		<script type="module" src="/src/main.tsx"></script>
 	</body>
 </html>

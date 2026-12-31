@@ -41,6 +41,7 @@ target "app" {
   cache-to   = ["type=gha,mode=max"]
   args = {
     APK_CACHE_BUST = APK_CACHE_BUST
+    APP_VERSION    = VERSION
   }
   # Provenance + SBOM are attached on push (CI). Harmless for local non-push builds.
   attest     = ["type=provenance,mode=max", "type=sbom"]
