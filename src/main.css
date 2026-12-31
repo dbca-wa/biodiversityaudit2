@@ -17,9 +17,14 @@
 	--color-link: #0d6efd;
 	--color-link-hover: #0a58ca;
 	--color-ink: #212529;
-	--color-nav: #212529;
 	--color-muted: #6c757d;
 	--color-line: #dee2e6;
+}
+
+/* Shared by the header and footer so the two always match. #212529 gives the
+   highest contrast with their light text. */
+:root {
+	--app-bar-bg: #212529;
 }
 
 @layer base {

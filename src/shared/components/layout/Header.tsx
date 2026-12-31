@@ -18,7 +18,10 @@ export const Header = () => {
 
 	return (
 		<header>
-			<nav aria-label="Main" className="bg-nav py-2 text-white">
+			<nav
+				aria-label="Main"
+				className="bg-[var(--app-bar-bg,#212529)] py-2 text-white"
+			>
 				<PageContainer className="flex flex-wrap items-center justify-between">
 					<Link
 						to={ROUTES.HOME}

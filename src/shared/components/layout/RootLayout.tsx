@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Outlet, ScrollRestoration, useNavigate } from "react-router";
 import { hashToPath } from "@/shared/utils/hashRoute";
+import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { PageContainer } from "./PageContainer";
 
@@ -14,14 +15,15 @@ export const RootLayout = () => {
 	}, [navigate]);
 
 	return (
-		<>
+		<div className="flex min-h-screen flex-col">
 			<Header />
-			<main>
+			<main className="flex-1">
 				<PageContainer className="mt-5 pb-12">
 					<Outlet />
 				</PageContainer>
 			</main>
+			<Footer />
 			<ScrollRestoration />
-		</>
+		</div>
 	);
 };
