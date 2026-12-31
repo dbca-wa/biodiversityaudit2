@@ -1,0 +1,102 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "leaflet/dist/leaflet.css";
+
+/* Breakpoints follow the Bootstrap 5 values the layout is proportioned on. */
+@theme {
+	--breakpoint-sm: 576px;
+	--breakpoint-md: 768px;
+	--breakpoint-lg: 992px;
+	--breakpoint-xl: 1200px;
+	--breakpoint-2xl: 1400px;
+
+	--font-sans:
+		system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans",
+		"Liberation Sans", Arial, sans-serif;
+
+	--color-link: #0d6efd;
+	--color-link-hover: #0a58ca;
+	--color-ink: #212529;
+	--color-nav: #212529;
+	--color-muted: #6c757d;
+	--color-line: #dee2e6;
+}
+
+@layer base {
+	html {
+		font-size: 16px;
+	}
+	body {
+		margin: 0;
+		font-family: var(--font-sans);
+		line-height: 1.5;
+		color: var(--color-ink);
+		background-color: #fff;
+	}
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		margin-top: 0;
+		margin-bottom: 0.5rem;
+		font-weight: 500;
+		line-height: 1.2;
+	}
+	/* Fluid heading sizes below 1200px. */
+	h1 {
+		font-size: calc(1.375rem + 1.5vw);
+	}
+	h2 {
+		font-size: calc(1.325rem + 0.9vw);
+	}
+	h3 {
+		font-size: calc(1.3rem + 0.6vw);
+	}
+	h4 {
+		font-size: calc(1.275rem + 0.3vw);
+	}
+	@media (min-width: 1200px) {
+		h1 {
+			font-size: 2.5rem;
+		}
+		h2 {
+			font-size: 2rem;
+		}
+		h3 {
+			font-size: 1.75rem;
+		}
+		h4 {
+			font-size: 1.5rem;
+		}
+	}
+	h5 {
+		font-size: 1.25rem;
+	}
+	h6 {
+		font-size: 1rem;
+	}
+	p {
+		margin-top: 0;
+		margin-bottom: 1rem;
+	}
+	ul,
+	ol {
+		list-style: revert;
+		margin: 0 0 1rem;
+		padding-left: 2rem;
+	}
+	a {
+		color: var(--color-link);
+		text-decoration: underline;
+	}
+	a:hover {
+		color: var(--color-link-hover);
+	}
+	hr {
+		margin: 1rem 0;
+		border-top: 1px solid currentColor;
+		opacity: 0.25;
+	}
+}

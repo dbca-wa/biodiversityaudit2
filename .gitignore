@@ -11,3 +11,8 @@ node_modules/
 # kustomize
 az-aks-oim03.yaml
 aks-bcs-prod-01.yaml
+
+# Build and test output
+dist/
+e2e/
+*.tsbuildinfo
