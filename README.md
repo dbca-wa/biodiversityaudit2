@@ -1,99 +1,138 @@
 # WA Biodiversity Portal
 
-An interactive web portal to explore the conservation status, threats, and management of Western Australia's biodiversity assets.
+An interactive web portal to explore the conservation status, threats and
+management of Western Australia's biodiversity assets, from the Biodiversity
+Audit II.
 
-This project contains a static webpage (with JSONP queries fetching data from a CKAN data catalogue).
+## Modernised
 
-## Project description
+The portal has been rebuilt on a current stack: React, TypeScript, Vite and
+Tailwind CSS, built with bun and served by nginx. It keeps the same pages and
+content as before and has no backend.
 
-This project serves two purposes. Firstly, it makes information about the conservation status and trends of Western Australian biodiversity assets available to decision makers and planners. The data that are shown live in a CKAN data catalogue. In this case, the data are sourced from an intranet-only CKAN instance and will only be visible to visitors from inside the intranet of the Department of Parks and Wildlife, Western Australia.
+It started life as a hand-assembled static site of browser libraries copied
+into the repository. The rebuild means dependencies are installed and updated
+with one command, the code is typed and tested, and the build, image and CI
+follow the same pattern as the department's other web applications.
 
-Secondly, it serves as an example of summarising and visualising data from CKAN, and how to access the API. Although an external viewer will not see any data, the code will demonstrate how to access and summarise GeoJSON, CSV (through the datastore API) and other data from CKAN.
+Along the way it gained phone friendly layouts, keyboard and screen reader
+support for the search boxes, tabs and tables, a stricter content security
+policy, and working links straight to a subregion or species.
+
+## Pages
+
+| Path                     | Content                                                                     |
+| ------------------------ | --------------------------------------------------------------------------- |
+| `/`                      | Introduction                                                                |
+| `/regions`               | IBRA subregion map and the profile of the selected subregion                |
+| `/regions/species/CAR01` | A subregion's fauna, flora or community tab (`fauna`, `flora`, `community`) |
+| `/assets`                | Search for a species or community and see where it occurs                   |
+| `/assets/species/<name>` | The same, with a species or community preselected                           |
+| `/tnm`                   | Trends and metrics questions by subregion                                   |
+| `/about`                 | About the audit and the running version                                     |
+
+Links that use a hash route, such as `/#regions/species/CAR01`, redirect to the
+matching path.
+
+## How it works
+
+The site is static. The data are CSV, GeoJSON and PDF files in `public/data`,
+served by nginx next to the compiled app. The browser loads a dataset once,
+parses it, and every page works from that in-memory copy. There is no server
+side code and no database.
+
+To update the data, replace the files in `public/data` with the same column
+layout (first row column ids, second row display labels) and release.
 
 ## Development
 
-Use Python to serve the application locally:
+Requires [bun](https://bun.sh/).
 
 ```bash
-python -m http.server 8080
+bun install
+bun run dev
 ```
 
-(http://localhost:8080)
+| Command               | Purpose                                                    |
+| --------------------- | ---------------------------------------------------------- |
+| `bun run dev`         | Dev server with hot reload                                 |
+| `bun run lint`        | ESLint                                                     |
+| `bun run typecheck`   | TypeScript project build                                   |
+| `bun run test`        | Unit tests (Vitest)                                        |
+| `bun run build`       | Production build into `dist/`                              |
+| `bun run deps:check`  | Show outdated dependencies                                 |
+| `bun run deps:update` | Update dependencies, then lint, type check, test and build |
 
-There's no build step. RequireJS (`js/main.js`) loads the browser modules at
-runtime, so a fresh clone runs as-is. You only need bun when updating libraries.
+## Updating dependencies
 
-## Dependencies
-
-Browser libraries are installed with [bun](https://bun.sh/) and committed under
-`js/lib/` and `css/`, so a clone runs without bun and version changes show up as
-diffs in review. `scripts/sync-deps.sh` copies them out of `node_modules/` into the
-paths RequireJS expects.
+Dependabot opens weekly pull requests for npm packages, GitHub Actions and the
+Docker base images. To update locally:
 
 ```bash
-bun install          # first time only
-bun run deps:update  # bun update, then copy the files into place
+bun run deps:update
 ```
 
-Check the site in a browser, then commit `package.json`, `bun.lock` and the changed
-files under `js/lib/` and `css/`.
+This runs `bun update` (within the ranges in `package.json`) and then the full
+check and build, so a green run means the update is safe to commit. Commit
+`package.json` and `bun.lock` together. To move to new major versions, run `bun update --latest` and then
+`bun run deps:update` to check the result.
 
-Use `bun run deps:check` to see what's available, or `bun run deps:sync` to re-copy
-without changing versions. If a library moves its files around, the sync exits with
-an error naming the missing path; update the paths in the script when that happens.
+The app builds with TypeScript 7. ESLint's TypeScript support (typescript-eslint)
+does not yet run on TypeScript 7, so linting uses a TypeScript 6 copy
+(`typescript-6` in `package.json`, wired in by `scripts/use-ts6.cjs`). This is
+why `bun run deps:check` lists TypeScript 6.0.3 as outdated; leave that entry
+until typescript-eslint supports TypeScript 7, then remove the alias, the
+script and the `NODE_OPTIONS` part of the `lint` command.
 
-**Don't hand-edit anything under `js/lib/`.** The next update overwrites it and the
-change disappears without warning. Eg: `dataTables.bootstrap5.js`
-had been edited to rename its dependency from `datatables.net` to `datatables`, and
-when the file was later replaced, that id no longer resolved. Because `router.js`
-loads the TNM views up front, one bad id stopped every page rendering. The mapping
-lives in `js/main.js` now, which is where to fix that kind of mismatch.
+## Structure
 
-Dependabot only updates `package.json` and `bun.lock` and can't run the copy script,
-so its PRs leave `js/lib/` untouched. Run `bun install && bun run deps:sync` and
-commit the result onto the same branch before merging.
+```
+src/
+  app/                  router and query client
+  features/<domain>/    components, utils and tests for one area of the site
+    home  about  regions  assets  tnm
+  shared/
+    components/         layout, data table, tabs, accordion, autocomplete,
+                        asset summary and detail tables
+    constants/          routes, image and data paths, build version
+    services/data/      CSV loading, grouping and React Query hooks
+    types/  utils/
+  pages/                route level components
+public/                 data/ and images/, served as /data and /images
+```
 
-Everything currently tracks the latest release, so there are no held-back versions
-and no `ignore` rules in `.github/dependabot.yml`.
+Features do not import from each other. Code used by more than one feature
+lives in `shared/`.
 
-### Libraries maintained by hand
-
-These aren't on npm, so the sync leaves them alone: `recline.js`,
-`recline.dataset.js`, `csv.js` and `ckan.js`. All are unmaintained upstream, and the
-last two are Recline backends that were never published separately.
-
-### Notes on the current major versions
-
-Worth knowing if something looks odd, or before upgrading further:
-
-- **jQuery 4** removed `$.parseJSON`, so `tableFacade.js` uses `JSON.parse`.
-  jQuery UI 1.14 works on jQuery 4. Note `.selector` has been gone since jQuery 3
-  and a couple of call sites still relied on it, which is why views pass elements
-  rather than selector strings.
-- **DataTables 3** renamed `settings.aoColumns` to `settings.columns`, and no longer
-  attaches itself to jQuery on load, so `tableFacade.js` calls `DataTable.use($)`
-  before touching `$.fn.DataTable`.
-- **Leaflet 1.9** replaced the 0.7 API. The `leaflet.ajax` plugin was built for 0.7
-  and is unmaintained, so `map.js` loads the region GeoJSON with `fetch` and
-  `L.geoJSON` instead. That plugin is gone from `js/lib/`.
-- **Backbone 1.6** declares its own AMD dependencies, so it needs no `shim` entry in
-  `js/main.js`.
-
-## Docker
-
-Three stages: bun installs the libraries and runs the sync, an Alpine stage collects
-only the files that should be served, then nginx serves them on port 8080.
-`node_modules/`, `package.json` and `bun.lock` only exist in the first stage.
+## Container
 
 ```bash
-docker build -t biodiversityaudit2:local .
-docker run --rm -p 8080:8080 biodiversityaudit2:local
+docker build -t biodiversityaudit2 --build-arg APP_VERSION=local .
+docker run --rm -p 8080:8080 --read-only --tmpfs /tmp biodiversityaudit2
 ```
 
-## Compression
+The image builds with bun, then copies `dist/` into the official nginx image,
+configured to run as uid 101 on port 8080 with a read-only root filesystem.
+`nginx.conf` sets the security headers (strict content security policy, HSTS),
+compression and cache policy: hashed bundles under `/static/` are immutable,
+datasets and images are cached for an hour, and the app shell is never cached.
 
-`nginx.conf` enables gzip, which wasn't on before. It takes the largest text assets
-from roughly 16.6 MB down to 1.7 MB, mostly the datasets in `data/`. Those datasets
-are also cached now, on the same one hour policy as the other static assets, so a
-data update reaches clients within the hour rather than being re-downloaded on every
-visit. The comments in that file explain the details.
+The About page shows the version baked in at build time. CI sets it to the
+release tag (or the nearest tag plus commit for untagged builds), and a local
+`bun run dev` shows `dev`.
+
+`docker-bake.hcl` builds the multi-architecture image used by CI.
+
+## Deployment
+
+Kubernetes manifests are in `kustomize/` with `uat` and `prod` overlays. CI
+(`.github/workflows`) runs lint, type check, unit tests and a build in
+`test.yml`, builds and scans the image in `multi-build.yml`, and pins the prod
+overlay to each release tag.
+
+## Licence
+
+MIT. See `LICENSE`.
+
+- Original Work: copyright (c) 2015 Florian Mayer
+- Modernisation: copyright (c) 2026 Jarid Prince
